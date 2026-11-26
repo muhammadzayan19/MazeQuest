@@ -34,6 +34,10 @@ Single-level pygame-ce dungeon game (flat module layout, no package). The key de
 
 Tests in `tests/` cover logic (`test_mazequest.py`), display/UI (`test_display_and_ui.py`, `test_ui_improvements.py`), and end-to-end gameplay (`test_e2e_gameplay.py`).
 
+## Comments in the logic files
+
+Whenever you edit or add code in the game-logic files, also add plain-English comments that explain it (ideally every statement), so the project owner can follow each line. Logic files: `game_logic.py`, `maze.py`, `solver.py`, `save_data.py`, `decor.py`, `main.py`, and any new logic module (e.g. `entities.py`). Match the existing style: a short header comment on the file's purpose, a comment above each statement or small group, programming terms explained on first use, and a "why" note for important rules. Split `;`-joined statements onto separate lines so each can have its own comment. Comments must never change behaviour. UI, rendering, art, sound and display files (`ui.py`, `widgets.py`, `menu_scene.py`, `end_scene.py`, `sprites.py`, `decor_art.py`, `particles.py`, `sound.py`, `display_manager.py`) do not need these comments.
+
 ## Git
 
 Never add a Claude `Co-Authored-By` line (or any other Claude attribution) to commit messages or PR descriptions. Commits that get pushed must not credit Claude as a co-author.
