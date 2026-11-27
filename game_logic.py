@@ -32,7 +32,7 @@ from typing import List, Set
 from maze import Maze, Position
 
 # solve_dfs finds a route through the maze (used for hints).
-from solver import solve_dfs
+from solver import solve_bfs, solve_dfs
 
 
 # The decorator below turns the class into a "dataclass": Python builds the
@@ -95,6 +95,9 @@ class Game:
         # Create the stats record. It starts with the start tile as the first step
         # of the walked route.
         self.stats = GameStats(actual_route=[maze.start])
+        # Shortest key-aware route from start to exit (BFS), used by the
+        # "optimal route" overlay and the results screen.
+        self.stats.optimal_route = solve_bfs(maze)
         # All tiles the hero has stood on (a set: order does not matter here).
         self.visited = {maze.start}
         # Positions of the chests already opened.
@@ -257,7 +260,7 @@ class Game:
         self.stats.hints_used += 1
         # A route from the hero's CURRENT tile with the keys held right now. DFS
         # finds a valid route, but not necessarily the shortest one.
-        route = solve_dfs(self.maze, start=self.position, initial_keys=self.keys)
+        route = solve_bfs(self.maze, start=self.position, initial_keys=self.keys)
         # route[0] is where we already are, so route[1] is the next tile to walk to.
         if len(route) > 1:
             self._tell(f"Follow the faint mark toward {route[1]}.", 2)
