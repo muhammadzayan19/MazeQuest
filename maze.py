@@ -202,14 +202,15 @@ class Maze:
             raise ValueError("entrance and exit must be distinct floor tiles")
         # Imported here (not at the top) to avoid a circular import: solver.py also
         # imports this file.
-        from solver import solve_dfs
-        # A route from start to exit (an empty list means none exists).
-        route = solve_dfs(self)
-        if not route:
+        from solver import solve_bfs
+        # There must be some route from start to exit (an empty list means none).
+        if not solve_bfs(self):
             raise ValueError("the catacomb exit is unreachable")
         # The level must contain at least one key, one gate and one chest.
         if not self.doors or not self.keys or not self.treasures:
             raise ValueError("the level needs a key, locked passage and treasure")
+        # The shortest route (the BFS already accounts for needing the key).
+        route = solve_bfs(self)
         # Take the first key and first gate from their dictionaries.
         key_pos = next(iter(self.keys))
         door_pos = next(iter(self.doors))
@@ -250,6 +251,6 @@ class Maze:
 def _reachable(maze: Maze) -> bool:
     """Helper: True if the exit can be reached (kept for older callers)."""
     # Imported here to avoid the circular import mentioned in validate().
-    from solver import solve_dfs
+    from solver import solve_bfs
     # bool([]) is False and bool([...tiles...]) is True.
-    return bool(solve_dfs(maze))
+    return bool(solve_bfs(maze))
