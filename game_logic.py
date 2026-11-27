@@ -31,8 +31,8 @@ from typing import List, Set
 # Maze is the level map; Position is the type "a (row, column) pair of ints".
 from maze import Maze, Position
 
-# solve_bfs finds the shortest route through the maze (used for hints and ranking).
-from solver import solve_bfs
+# solve_dfs finds a route through the maze (used for hints).
+from solver import solve_dfs
 
 
 # The decorator below turns the class into a "dataclass": Python builds the
@@ -64,7 +64,8 @@ class GameStats:
     # Every tile the hero actually walked through, in order (the player's path).
     # default_factory=list gives each GameStats its own empty list.
     actual_route: List[Position] = field(default_factory=list)
-    # The shortest possible route, computed once by breadth-first search.
+    # The shortest route is no longer calculated (BFS was removed), so this stays
+    # empty. The field is kept so code that reads it does not crash.
     optimal_route: List[Position] = field(default_factory=list)
 
     # A property lets you write stats.optimal_moves like a variable even though
@@ -72,7 +73,7 @@ class GameStats:
     @property
     def optimal_moves(self):
         # A route of N tiles needs N-1 steps. max(0, ...) avoids a negative
-        # number when the route list is empty.
+        # number when the route list is empty (always the case now, so this is 0).
         return max(0, len(self.optimal_route) - 1)
 
 
@@ -92,8 +93,8 @@ class Game:
         if maze.start in maze.keys:
             self.keys.add(maze.keys[maze.start])
         # Create the stats record. It starts with the start tile as the first step
-        # of the walked route, and with the shortest route precomputed by BFS.
-        self.stats = GameStats(actual_route=[maze.start], optimal_route=solve_bfs(maze))
+        # of the walked route.
+        self.stats = GameStats(actual_route=[maze.start])
         # All tiles the hero has stood on (a set: order does not matter here).
         self.visited = {maze.start}
         # Positions of the chests already opened.
@@ -254,8 +255,9 @@ class Game:
         """Work out the next step toward the exit; returns that tile (or None)."""
         # Using a hint is recorded in the stats.
         self.stats.hints_used += 1
-        # Shortest route from the hero's CURRENT tile with the keys held right now.
-        route = solve_bfs(self.maze, start=self.position, initial_keys=self.keys)
+        # A route from the hero's CURRENT tile with the keys held right now. DFS
+        # finds a valid route, but not necessarily the shortest one.
+        route = solve_dfs(self.maze, start=self.position, initial_keys=self.keys)
         # route[0] is where we already are, so route[1] is the next tile to walk to.
         if len(route) > 1:
             self._tell(f"Follow the faint mark toward {route[1]}.", 2)
