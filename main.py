@@ -9,7 +9,11 @@ from display_manager import DisplayManager
 from sound import SoundManager
 from ui import UI, FPS, HINT_COOLDOWN
 
-SETTINGS_ROWS = ["DISPLAY MODE", "SCALING", "SOUND EFFECTS", "VOLUME", "SHOW HINTS", "BACK TO MENU"]
+# The rows of the settings screen, in the order they appear. The keyboard code
+# uses this list to know which setting the highlighted row refers to.
+# "FOG OF WAR" must sit between "SHOW HINTS" and "BACK TO MENU" so it matches
+# the order the settings screen draws its rows in (ui.py).
+SETTINGS_ROWS = ["DISPLAY MODE", "SCALING", "SOUND EFFECTS", "VOLUME", "SHOW HINTS", "FOG OF WAR", "BACK TO MENU"]
 MOVE_KEYS = {
     pygame.K_UP: (-1, 0), pygame.K_w: (-1, 0),
     pygame.K_DOWN: (1, 0), pygame.K_s: (1, 0),
@@ -192,6 +196,11 @@ def run() -> None:
         elif label == "SHOW HINTS":
             settings["show_hints"] = not settings.get("show_hints", True)
             persist()
+        # The fog of war row: flip it between on and off (it starts off when
+        # never set), then save so the choice is remembered next time.
+        elif label == "FOG OF WAR":
+            settings["fog"] = not settings.get("fog", False)
+            persist()
         elif label == "BACK TO MENU":
             go(previous_mode)
 
@@ -231,6 +240,9 @@ def run() -> None:
         raw_mouse = pygame.mouse.get_pos()
         logical_mouse = display_mgr.screen_to_internal(raw_mouse)
         ui.hints_enabled = bool(settings.get("show_hints", True))
+        # Tell the screen painter whether to draw fog of war this frame.
+        # bool(...) turns the saved value into a plain True/False.
+        ui.fog_enabled = bool(settings.get("fog", False))
         ui.hint_cooldown = max(0.0, hint_ready_at - now)
 
         # Mouse movement moves the keyboard selection so only one item is lit.

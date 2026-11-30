@@ -39,8 +39,8 @@ class Level:
     name: str = "The Forgotten Catacombs"
     rows: int = 19
     cols: int = 29
-    # Seconds allowed to finish (900 = 15 minutes).
-    time_limit: int = 900
+    # Seconds allowed to finish (60 = 1 minute).
+    time_limit: int = 60
     key_count: int = 1
     seed: int = 1701
     description: str = "Recover the catacomb key and claim the ancient relic."
